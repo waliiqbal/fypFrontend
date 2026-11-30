@@ -10,10 +10,17 @@ type Row = { patient: { id: number; name: string; gender?: string | null; dateOf
 
 export default function DoctorPatients() {
   const [q, setQ] = useState("");
-  const { data, error, loading } = useApi(() => api.get<Row[]>("/api/doctors/me/patients", { search: q }), [q]);
+  const [month, setMonth] = useState(() => new Date().toISOString().slice(0, 7)); // "" = all time
+  const { data, error, loading } = useApi(() => api.get<Row[]>("/api/doctors/me/patients", { search: q, month }), [q, month]);
   return (
     <div>
-      <PageHeader eyebrow="Patient records" title="My Patients" description="Only patients who consulted you. Open a record to see their full history." actions={<SearchBox value={q} onChange={setQ} placeholder="Search patient" />} />
+      <PageHeader eyebrow="Patient records" title="My Patients" description="Patients you consulted in the selected month. The same patient appears in every month they visited. Open a record to see their full history." actions={
+        <div className="flex flex-wrap items-center gap-2">
+          <input type="month" aria-label="Month" value={month} onChange={(e) => setMonth(e.target.value)} className="h-11 rounded-[13px] border border-[#e3eeec] bg-white px-3.5 text-sm outline-none" />
+          {month && <button type="button" onClick={() => setMonth("")} className="h-11 rounded-[13px] border border-[#e3eeec] bg-white px-3.5 text-sm font-semibold">All time</button>}
+          <SearchBox value={q} onChange={setQ} placeholder="Search patient" />
+        </div>
+      } />
       {error && <ErrorBox message={error} />}
       <Card className="p-0 sm:p-0">
         {loading ? <Loading /> : (

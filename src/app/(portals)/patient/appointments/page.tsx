@@ -19,15 +19,17 @@ export default function PatientAppointments() {
   const [reviewing, setReviewing] = useState<Appointment | null>(null);
   const [details, setDetails] = useState<number | null>(null);
 
+  const now = useNow();
   const groups = useMemo(() => {
     const list = (data ?? []).filter((a) => a.paymentStatus !== "PENDING" || a.status !== "CANCELLED");
+    const ended = (a: Appointment) => +new Date(a.slot.endAt) < now;
     return {
-      upcoming: list.filter((a) => a.status === "CONFIRMED").sort((a, b) => +new Date(a.slot.startAt) - +new Date(b.slot.startAt)),
+      upcoming: list.filter((a) => a.status === "CONFIRMED" && !ended(a)).sort((a, b) => +new Date(a.slot.startAt) - +new Date(b.slot.startAt)),
       pending: list.filter((a) => a.status === "PENDING"),
-      past: list.filter((a) => a.status === "COMPLETED" || a.status === "NO_SHOW"),
+      past: list.filter((a) => a.status === "COMPLETED" || a.status === "NO_SHOW" || (a.status === "CONFIRMED" && ended(a))),
       cancelled: list.filter((a) => a.status === "CANCELLED"),
     };
-  }, [data]);
+  }, [data, now]);
 
   return (
     <div>
